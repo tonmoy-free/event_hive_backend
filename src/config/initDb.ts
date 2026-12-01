@@ -1,3 +1,5 @@
+import { pool } from "./db";
+
 const createTableQuery = `
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -9,3 +11,9 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 `;
+
+export const initDatabase = async () => {
+  await pool.query(createTableQuery);
+  console.log("Database table created");
+
+}
