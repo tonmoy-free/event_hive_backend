@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import authRouter from './modules/auth/auth.routes';
+import eventRouter from './modules/event/event.routes';
 
 const app = express();
 app.use(cors({ origin: "http://localhost:3000/" }));
@@ -13,5 +14,7 @@ app.get('/', (req, res) => {
 })
 
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/events", eventRouter);
+
 
 export default app;

@@ -1,0 +1,45 @@
+import { RequestHandler } from "express";
+import { eventService } from "./event.service";
+
+const createEvent: RequestHandler = async (req, res, next) => {
+    try {
+        const result = await eventService.createEvent(req.body);
+
+        res.send({
+            success: true,
+            message: "Event created successfully",
+            data: result
+        })
+
+    } catch (error: unknown) {
+        res.send({
+            success: false,
+            message: error instanceof Error ? error.message : "Something went wrong",
+            data: error
+        })
+    }
+};
+
+const getAllEvents: RequestHandler = async (req, res, next) => {
+    try {
+        const result = await eventService.getAllEvents(req.query.search as string);
+
+        res.send({
+            success: true,
+            message: "Events retrieved successfully",
+            data: result
+        })
+    } catch (error: unknown) {
+        res.send({
+            success: false,
+            message: error instanceof Error ? error.message : "Something went wrong",
+            data: error
+        })
+    }
+};
+
+
+export const eventController = {
+    createEvent,
+    getAllEvents
+}
