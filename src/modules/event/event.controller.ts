@@ -38,8 +38,26 @@ const getAllEvents: RequestHandler = async (req, res, next) => {
     }
 };
 
+const getSingleEventById: RequestHandler = async (req, res, next) => {
+    try {
+        const result = await eventService.getSingleEventById(req.params.id as string as unknown as number);
+
+        res.send({
+            success: true,
+            message: "Event retrieved successfully",
+            data: result
+        })
+    } catch (error: unknown) {
+        res.send({
+            success: false,
+            message: error instanceof Error ? error.message : "Something went wrong",
+            data: error
+        })
+    }
+};
 
 export const eventController = {
     createEvent,
-    getAllEvents
+    getAllEvents,
+    getSingleEventById
 }
