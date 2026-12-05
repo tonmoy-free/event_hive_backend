@@ -4,6 +4,16 @@ import { authService } from "./auth.service";
 
 const signup: RequestHandler = async (req, res, next) => {
     try {
+
+        const { name, email, password, role } = req.body;
+
+        if (!name || !email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, email, and password are required",
+                data: null,
+            });
+        }
         const result = await authService.signUp(req.body)
 
         res.send({
@@ -13,11 +23,12 @@ const signup: RequestHandler = async (req, res, next) => {
         })
 
     } catch (error: unknown) {
-        res.send({
-            success: false,
-            message: error instanceof Error ? error.message : "Something went wrong",
-            data: error
-        })
+        // res.send({
+        //     success: false,
+        //     message: error instanceof Error ? error.message : "Something went wrong",
+        //     data: error
+        // })
+        next(error);
     }
 };
 

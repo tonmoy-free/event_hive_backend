@@ -7,7 +7,8 @@ const globalErrorHandler = (err: any, req: Request, res: Response, next: NextFun
     let errDetails = err;
 
     if (err.code === "23505") {
-        message = "please change your number";
+        message = "Duplicate email";
+        statusCode = 409;
     }
 
     res.status(statusCode).send({
