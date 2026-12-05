@@ -25,14 +25,162 @@ const getAllEvents = async (search: string) => {
     return result.rows;
 }
 
+
+
 const getSingleEventById = async (id: number) => {
-    const result = await pool.query(`SELECT * FROM events WHERE id =$1 `, [id]);
+    const result = await pool.query(
+        `SELECT
+      e.id,
+      e.title,
+      e.description,
+      e.category,
+      e.date,
+      e.location,
+      e.total_seats,
+      e.available_seats,
+      e.price,
+      e.organizer_id,
+      json_build_object(
+        'id', u.id,
+        'name', u.name,
+        'email', u.email
+      ) AS organizer,
+      e.created_at,
+      e.updated_at
+    FROM events e
+    INNER JOIN users u ON e.organizer_id = u.id
+    WHERE e.id = $1
+    `,
+        [id]
+    );
+
+    return result.rows[0] ?? null;
+};
+
+// const updateEventById = async (id: string, payload: Partial<IEvent>) => {
+//     const { title, description, category, date, location, total_seats, available_seats, price, organizer_id } = payload;
+
+//     const result = await pool.query(
+//         `
+//   UPDATE events
+//   SET
+//     title = COALESCE($1, title),
+//     description = COALESCE($2, description),
+//     category = COALESCE($3, category),
+//     date = COALESCE($4, date),
+//     location = COALESCE($5, location),
+//     total_seats = COALESCE($6, total_seats),
+//     available_seats = COALESCE($7, available_seats),
+//     price = COALESCE($8, price)
+//   WHERE id = $9
+//   RETURNING *
+//   `,
+//         [title ?? null,
+//         description ?? null,
+//         category ?? null,
+//         date ?? null, location ?? null,
+//         total_seats ?? null,
+//         available_seats ?? null,
+//         price ?? null, id]
+//     );
+
+//     return result.rows[0]
+// }
+
+
+const updateEventById = async (id: string, payload: Partial<IEvent>) => {
+    const eventId = Number(id);
+
+    const {
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        price,
+    } = payload;
+
+    const hasAtLeastOneField = [
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        price,
+    ].some((value) => value !== undefined);
+
+    if (!hasAtLeastOneField) {
+        throw new Error("At least one updatable field is required");
+    }
+
+    const currentResult = await pool.query(
+        `SELECT total_seats, available_seats FROM events WHERE id = $1`,
+        [eventId]
+    );
+
+    const currentEvent = currentResult.rows[0];
+    if (!currentEvent) {
+        return null;
+    }
+
+    let nextAvailableSeats = currentEvent.available_seats;
+
+    if (total_seats !== undefined) {
+        const bookedSeats = currentEvent.total_seats - currentEvent.available_seats;
+        nextAvailableSeats = total_seats - bookedSeats;
+
+        if (nextAvailableSeats < 0) {
+            throw new Error(
+                `Cannot set total_seats to ${total_seats}; ${bookedSeats} seats are already booked`
+            );
+        }
+    }
+
+    const result = await pool.query(
+        `
+    UPDATE events
+    SET
+      title = COALESCE($1, title),
+      description = COALESCE($2, description),
+      category = COALESCE($3, category),
+      date = COALESCE($4, date),
+      location = COALESCE($5, location),
+      total_seats = COALESCE($6, total_seats),
+      available_seats = $7,
+      price = COALESCE($8, price)
+    WHERE id = $9
+    RETURNING *
+    `,
+        [
+            title ?? null,
+            description ?? null,
+            category ?? null,
+            date ?? null,
+            location ?? null,
+            total_seats ?? null,
+            nextAvailableSeats,
+            price ?? null,
+            eventId,
+        ]
+    );
+
+    return result.rows[0] ?? null;
+};
+
+
+const deleteEventById = async (id: string) => {
+    const result = await pool.query(`DELETE FROM events WHERE id = $1 RETURNING *`, [id]);
 
     return result.rows[0];
 }
 
+
 export const eventService = {
     createEvent,
     getAllEvents,
-    getSingleEventById
+    getSingleEventById,
+    updateEventById,
+    deleteEventById
 }

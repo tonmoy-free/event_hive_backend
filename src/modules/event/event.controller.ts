@@ -17,6 +17,7 @@ const createEvent: RequestHandler = async (req, res, next) => {
             message: error instanceof Error ? error.message : "Something went wrong",
             data: error
         })
+        // next(error);
     }
 };
 
@@ -56,8 +57,50 @@ const getSingleEventById: RequestHandler = async (req, res, next) => {
     }
 };
 
+
+const updateEventById: RequestHandler = async (req, res, next) => {
+    try {
+        const result = await eventService.updateEventById(req.params.id as string, req.body);
+
+        res.send({
+            success: true,
+            message: "Event updated successfully",
+            data: result
+        })
+
+    } catch (error: unknown) {
+        res.send({
+            success: false,
+            message: error instanceof Error ? error.message : "Something went wrong",
+            data: error
+        })
+    }
+};
+
+
+const deleteEventById: RequestHandler = async (req, res, next) => {
+    try {
+        const result = await eventService.deleteEventById(req.params.id as string);
+
+        res.send({
+            success: true,
+            message: "Event deleted successfully",
+            data: result
+        })
+
+    } catch (error: unknown) {
+        res.send({
+            success: false,
+            message: error instanceof Error ? error.message : "Something went wrong",
+            data: error
+        })
+    }
+}
+
 export const eventController = {
     createEvent,
     getAllEvents,
-    getSingleEventById
+    getSingleEventById,
+    updateEventById,
+    deleteEventById
 }
