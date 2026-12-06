@@ -2,6 +2,22 @@ import { NextFunction, RequestHandler, Request, Response } from "express";
 import { jwtHelpers } from "../utils/jwtHelpers";
 import { JwtPayload } from "jsonwebtoken";
 
+const extractJwtToken = (authHeader: string): string | null => {
+    const trimmed = authHeader.trim();
+    if (!trimmed) return null;
+
+    if (/^Bearer\s+/i.test(trimmed)) {
+        const token = trimmed.replace(/^Bearer\s+/i, "").trim();
+        return token || null;
+    }
+
+    if (trimmed.includes(" ")) {
+        return null;
+    }
+
+    return trimmed;
+};
+
 const verifyToken: RequestHandler = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
@@ -14,9 +30,18 @@ const verifyToken: RequestHandler = async (req, res, next) => {
         });
     }
 
+    const token = extractJwtToken(authHeader);
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid or expired token",
+            data: null,
+        });
+    }
+
     try {
 
-        const decoded = jwtHelpers.verifyToken(authHeader);
+        const decoded = jwtHelpers.verifyToken(token);
         // console.log(decoded, "its come from decoded")
 
         req.user = decoded as JwtPayload;

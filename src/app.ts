@@ -3,6 +3,7 @@ import cors from 'cors';
 import authRouter from './modules/auth/auth.routes';
 import eventRouter from './modules/event/event.routes';
 import globalErrorHandler from './middleware/error.middleware';
+import bookingRouter from './modules/booking/booking.routes';
 
 const app = express();
 app.use(cors({ origin: "http://localhost:3000/" }));
@@ -16,6 +17,7 @@ app.get('/', (req, res) => {
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/bookings", bookingRouter);
 
 app.use((req, res, next) => {
     const error = new Error(`Not Found - ${req.originalUrl}`);

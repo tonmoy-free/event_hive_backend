@@ -1,3 +1,4 @@
+import { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../config/db";
 import { IEvent } from "./event.interface";
 
@@ -28,6 +29,15 @@ const getAllEvents = async (search: string) => {
 
 
 const getSingleEventById = async (id: number) => {
+    // const idAvailable = await pool.query(`SELECT FROM events WHERE id = $1 `, [id]);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        const error = new Error("Invalid Event id");
+        error.statusCode = 400;
+        throw error;
+    }
+
+
     const result = await pool.query(
         `SELECT
       e.id,
@@ -53,6 +63,12 @@ const getSingleEventById = async (id: number) => {
     `,
         [id]
     );
+
+    if (!result.rows[0]) {
+        const error = new Error("Event not found");
+        error.statusCode = 404;
+        throw error;
+    }
 
     return result.rows[0] ?? null;
 };
@@ -88,8 +104,27 @@ const getSingleEventById = async (id: number) => {
 // }
 
 
-const updateEventById = async (id: string, payload: Partial<IEvent>) => {
+const updateEventById = async (id: number, currentUser: JwtPayload, payload: Partial<IEvent>) => {
     const eventId = Number(id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        const error = new Error("Invalid Event id");
+        error.statusCode = 400;
+        throw error;
+    };
+
+    const eventsByOrganizer = await pool.query(
+        `SELECT * FROM events WHERE organizer_id = $1`,
+        [currentUser?.id]
+    );
+
+
+    if (currentUser?.id !== eventsByOrganizer.rows[0]?.organizer_id) {
+        const error = new Error("Event created by other.You can only update your event.");
+        error.statusCode = 403;
+        throw error;
+    }
+
 
     const {
         title,
@@ -170,8 +205,39 @@ const updateEventById = async (id: string, payload: Partial<IEvent>) => {
 };
 
 
-const deleteEventById = async (id: string) => {
-    const result = await pool.query(`DELETE FROM events WHERE id = $1 RETURNING *`, [id]);
+const deleteEventById = async (id: Number, currentUser: JwtPayload) => {
+
+    const eventId = Number(id);
+
+    if (!Number.isInteger(id)) {
+        const error = new Error("Invalid Event id");
+        error.statusCode = 400;
+        throw error;
+    };
+
+    const eventsByOrganizer = await pool.query(
+        `SELECT * FROM events WHERE organizer_id = $1`,
+        [currentUser?.id]
+    );
+
+    const eventsByID = await pool.query(
+        `SELECT * FROM events WHERE id = $1`,
+        [eventId]
+    );
+
+    if (!eventsByID.rows[0]) {
+        const error = new Error("event not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+
+    if (currentUser?.id !== eventsByOrganizer.rows[0]?.organizer_id) {
+        const error = new Error("Event created by other.You can only delete your event.");
+        error.statusCode = 403;
+        throw error;
+    }
+    const result = await pool.query(`DELETE FROM events WHERE id = $1 RETURNING *`, [eventId]);
 
     return result.rows[0];
 }

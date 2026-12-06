@@ -1,5 +1,6 @@
 import { RequestHandler } from "express";
 import { eventService } from "./event.service";
+import { JwtPayload } from "jsonwebtoken";
 
 const createEvent: RequestHandler = async (req, res, next) => {
     try {
@@ -41,7 +42,8 @@ const getAllEvents: RequestHandler = async (req, res, next) => {
 
 const getSingleEventById: RequestHandler = async (req, res, next) => {
     try {
-        const result = await eventService.getSingleEventById(req.params.id as string as unknown as number);
+        const eventId = Number(req.params.id);
+        const result = await eventService.getSingleEventById(eventId as unknown as number);
 
         res.send({
             success: true,
@@ -60,7 +62,10 @@ const getSingleEventById: RequestHandler = async (req, res, next) => {
 
 const updateEventById: RequestHandler = async (req, res, next) => {
     try {
-        const result = await eventService.updateEventById(req.params.id as string, req.body);
+        const eventId = Number(req.params.id);
+        const currentUser = req?.user;
+
+        const result = await eventService.updateEventById(eventId as number, currentUser as JwtPayload, req.body);
 
         res.send({
             success: true,
@@ -80,7 +85,10 @@ const updateEventById: RequestHandler = async (req, res, next) => {
 
 const deleteEventById: RequestHandler = async (req, res, next) => {
     try {
-        const result = await eventService.deleteEventById(req.params.id as string);
+        const eventId = Number(req.params.id);
+        const currentUser = req?.user;
+
+        const result = await eventService.deleteEventById(eventId as number, currentUser as JwtPayload);
 
         res.send({
             success: true,
