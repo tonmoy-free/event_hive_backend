@@ -11,7 +11,6 @@ eventRouter.post("/",
 );
 
 eventRouter.get("/",
-    authMiddleware.verifyToken,
     eventController.getAllEvents
 );
 
