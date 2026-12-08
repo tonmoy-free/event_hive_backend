@@ -6,8 +6,8 @@ EventHive is a backend REST API for managing events and seat-safe ticket booking
 
 ## Links & Submissions
 
-✅ GitHub Repo (Public):      `<YOUR_INTERVIEW_VIDEO_LINK>`
-✅ Live Deployment (Public):  `<YOUR_LIVE_DEPLOYMENT_URL>`
+✅ GitHub Repo (Public):      `<https://github.com/tonmoy-free/event_hive_backend>`
+✅ Live Deployment (Public):  `<event-hive-backend-ten.vercel.app>`
 ✅ Interview Video (Public):  `<YOUR_INTERVIEW_VIDEO_LINK>`
 ---
 
